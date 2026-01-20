@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Puneet Root Terminal</title>
+    <style>
+        /* The "Matrix" aesthetic */
+        body { 
+            background-color: #000; 
+            margin: 0; 
+            height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        #screen_container { 
+            /* Sharp edges, no blur */
+            image-rendering: pixelated; 
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.15);
+            border: 2px solid #333;
+            background: #000;
+        }
+
+        /* Status Bar styling */
+        #status {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: #111;
+            color: #0f0; /* Hacker Green */
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            padding: 4px;
+            border-bottom: 1px solid #333;
+            z-index: 100;
+            text-align: center;
+        }
+
+        /* Mobile Keyboard Helper */
+        #mobile_hint {
+            position: fixed;
+            bottom: 10px;
+            color: #555;
+            font-family: monospace;
+            font-size: 10px;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="status">INITIALIZING SYSTEM CORE...</div>
+
+    <div id="screen_container">
+        <div style="white-space: pre; font: 14px monospace; line-height: 14px"></div>
+        <canvas style="display: none"></canvas>
+    </div>
+
+    <div id="mobile_hint">Tap screen to summon keyboard</div>
+
+    <script src="engine.js"></script>
+
+    <script>
+        "use strict";
+
+        window.onload = function() {
+            var s = document.getElementById('status');
+
+            // 1. Verify Engine
+            var EngineClass = window.V86 || window.V86Starter;
+            if (!EngineClass) {
+                s.innerText = "CRITICAL ERROR: Engine core missing.";
+                s.style.color = "red";
+                return;
+            }
+
+            s.innerText = "MOUNTING ALPINE LINUX...";
+
+            // 2. High-Performance Configuration
+            var emulator = new EngineClass({
+                wasm_path: "v86.wasm",
+                // 512MB RAM for compiling/Python (Powerful!)
+                memory_size: 512 * 1024 * 1024, 
+                vga_memory_size: 8 * 1024 * 1024,
+                
+                bios: { url: "seabios.bin" },
+                vga_bios: { url: "vgabios.bin" },
+                cdrom: { url: "alpine.iso" }, // Points to the big ISO
+                
+                screen_container: document.getElementById("screen_container"),
+                autostart: true
+            });
+
+            // 3. Boot Process Feedback
+            emulator.add_listener("download-progress", function(e) {
+                var percent = Math.round((e.loaded / e.total) * 100);
+                s.innerText = "LOADING KERNEL: " + percent + "%";
+            });
+
+            emulator.add_listener("emulator-ready", function() {
+                s.innerText = "SYSTEM LIVE. LOGIN: root (no password)";
+                s.style.color = "#0f0";
+            });
+            
+            // 4. Mobile Keyboard Fix
+            // Clicking the screen brings up keyboard on phone
+            document.getElementById('screen_container').addEventListener('click', function() {
+                var dummy = document.createElement('textarea');
+                dummy.style.position = 'absolute';
+                dummy.style.opacity = '0';
+                document.body.appendChild(dummy);
+                dummy.focus();
+                document.body.removeChild(dummy);
+                // This trick forces mobile browsers to recognize an input field interaction
+                // (Note: v86 handles text input automatically, but this helps focus)
+            });
+        };
+    </script>
+</body>
+</html>
